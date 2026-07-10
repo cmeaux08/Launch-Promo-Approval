@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Launch Promo — Client Approval</title>
+<style>
+  :root{
+    --navy:#132140;
+    --navy-2:#1c2f52;
+    --steel:#3d6b8c;
+    --steel-light:#e7eef3;
+    --paper:#f6f7f9;
+    --ink:#1c232e;
+    --ink-soft:#5b6472;
+    --line:#dfe3e8;
+    --ok:#2f6b46;
+    --ok-bg:#e7f3ea;
+    --warn:#9a5a12;
+    --warn-bg:#fbeee0;
+    --pending-bg:#eceef2;
+    --pending:#4a5568;
+    --radius:10px;
+    --shadow: 0 1px 2px rgba(19,33,64,0.06), 0 6px 20px rgba(19,33,64,0.06);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:0 20px 80px;}
+  header.top{
+    background:var(--navy);
+    color:#fff;
+    padding:22px 0;
+    margin-bottom:28px;
+  }
+  header.top .wrap{display:flex;align-items:center;justify-content:space-between;padding-bottom:0;margin-bottom:0;flex-wrap:wrap;gap:12px;}
+  .logo{display:flex;align-items:center;gap:10px;}
+  .logo-img{height:56px;width:56px;border-radius:50%;display:block;}
+  nav.tabs button.staffbtn{border-style:dashed;}
+  nav.tabs{display:flex;gap:6px;}
+  nav.tabs button{
+    background:transparent;border:1px solid rgba(255,255,255,0.25);color:#dbe4f0;
+    padding:8px 14px;border-radius:999px;font-size:13px;cursor:pointer;font-weight:600;
+    transition:all .15s ease;
+  }
+  nav.tabs button.active{background:#fff;color:var(--navy);border-color:#fff;}
+  nav.tabs button:hover:not(.active){border-color:#fff;color:#fff;}
+
+  .card{
+    background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+    padding:28px;box-shadow:var(--shadow); margin-bottom:20px;
+  }
+  h1{font-size:24px;margin:0 0 6px;}
+  h2{font-size:18px;margin:0 0 14px;}
+  .sub{color:var(--ink-soft);font-size:14px;margin:0 0 20px;}
+  .disclaimer{
+    background:var(--steel-light); border-left:3px solid var(--steel);
+    padding:14px 16px; border-radius:6px; font-size:13px; line-height:1.6; color:var(--navy-2);
+    margin-bottom:24px;
+  }
+  label{display:block;font-size:13px;font-weight:700;margin:16px 0 6px;color:var(--navy-2);}
+  label .req{color:#b3441f;}
+  input[type=text], input[type=number], input[type=date], input[type=email], textarea, select{
+    width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:8px;
+    font-size:14px; font-family:inherit; background:#fff; color:var(--ink);
+  }
+  input:focus, textarea:focus, select:focus{outline:2px solid var(--steel); outline-offset:1px; border-color:var(--steel);}
+  textarea{min-height:80px; resize:vertical;}
+  .hint{font-size:12px;color:var(--ink-soft);margin-top:4px;}
+
+  .drop{
+    border:2px dashed var(--line); border-radius:10px; padding:26px; text-align:center;
+    cursor:pointer; color:var(--ink-soft); font-size:14px; background:var(--paper);
+    transition:border-color .15s;
+  }
+  .drop.drag{border-color:var(--steel); background:var(--steel-light);}
+  .drop svg{margin-bottom:8px;}
+  .preview-img{max-width:100%;max-height:340px;border-radius:8px;border:1px solid var(--line);display:block;margin:12px auto 0;}
+
+  .radio-row{display:flex;gap:12px;margin-top:6px;}
+  .radio-opt{
+    flex:1; border:1px solid var(--line); border-radius:8px; padding:14px; cursor:pointer;
+    display:flex; align-items:center; gap:10px; font-size:14px; font-weight:600;
+    transition:all .15s;
+  }
+  .radio-opt input{width:auto;margin:0;}
+  .radio-opt.sel-approve{border-color:var(--ok); background:var(--ok-bg); color:var(--ok);}
+  .radio-opt.sel-revise{border-color:var(--warn); background:var(--warn-bg); color:var(--warn);}
+
+  canvas.sigpad{
+    border:1px solid var(--line); border-radius:8px; width:100%; height:180px;
+    touch-action:none; background:#fff; cursor:crosshair;
+  }
+  .sig-row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;}
+  .sig-row button.clear{background:none;border:none;color:var(--steel);font-size:13px;cursor:pointer;font-weight:600;text-decoration:underline;padding:0;}
+
+  .btn{
+    display:inline-block; background:var(--navy); color:#fff; border:none; padding:13px 22px;
+    border-radius:8px; font-size:14px; font-weight:700; cursor:pointer; margin-top:22px;
+  }
+  .btn:hover{background:var(--navy-2);}
+  .btn.secondary{background:#fff;color:var(--navy);border:1px solid var(--line);}
+  .btn.secondary:hover{border-color:var(--navy);}
+  .btn:disabled{opacity:0.45;cursor:not-allowed;}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;}
+
+  table{width:100%;border-collapse:collapse;font-size:13.5px;}
+  th{text-align:left;color:var(--ink-soft);font-size:11px;text-transform:uppercase;letter-spacing:0.5px;padding:8px 10px;border-bottom:1px solid var(--line);}
+  td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle;}
+  tr:hover td{background:var(--paper);}
+  .badge{padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;display:inline-block;}
+  .badge.pending{background:var(--pending-bg);color:var(--pending);}
+  .badge.approved{background:var(--ok-bg);color:var(--ok);}
+  .badge.revisions{background:var(--warn-bg);color:var(--warn);}
+  .link-row{display:flex;gap:8px;align-items:center;}
+  .link-row input{flex:1;font-size:12px;color:var(--ink-soft);background:var(--paper);}
+  .small{font-size:12px;color:var(--ink-soft);}
+  .empty{text-align:center;padding:50px 20px;color:var(--ink-soft);}
+  .pin-gate{max-width:340px;margin:80px auto;text-align:center;}
+  .thankyou{text-align:center;padding:40px 10px;}
+  .thankyou h1{font-size:22px;}
+  .modal-bg{position:fixed;inset:0;background:rgba(19,33,64,0.55);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;z-index:50;}
+  .modal{background:#fff;border-radius:12px;max-width:640px;width:100%;padding:28px;}
+  .modal .row{display:flex;justify-content:space-between;font-size:13.5px;padding:7px 0;border-bottom:1px solid var(--line);}
+  .modal .row span:first-child{color:var(--ink-soft);}
+  .x{float:right;background:none;border:none;font-size:20px;cursor:pointer;color:var(--ink-soft);}
+  @media print{
+    header.top, nav.tabs, .btn, .no-print{display:none !important;}
+    body{background:#fff;}
+    .card{box-shadow:none;border:none;}
+  }
+  @media (max-width:600px){
+    .radio-row{flex-direction:column;}
+    header.top .wrap{flex-direction:column;align-items:flex-start;}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="logo">
+      <img src="data:image/png;base64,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" alt="Launch Promo" class="logo-img">
+    </div>
+    <nav class="tabs no-print" id="tabs"></nav>
+  </div>
+</header>
+
+<div class="wrap" id="app"></div>
+
+<script>
+/* =========================================================
+   BACKEND CONFIG
+   ---------------------------------------------------------
+   Paste the Google Apps Script "Web app" URL here (it ends
+   in /exec). This is the only line you need to edit once
+   you've deployed the backend.
+========================================================= */
+const API_URL = "https://script.google.com/macros/s/AKfycbwVATVSJg8RaSCg-QSQrW0VsF7opI7Z5soJOeGIeB3q5DGotCujss1O1Y89EJlsrLS1oQ/exec";
+// The staff code lives in ONE place now: your Apps Script. Whatever the
+// person types on the Staff Login screen gets checked directly against
+// the backend — there's no separate copy here to fall out of sync.
+let staffPin = sessionStorage_safe_get("lp_staff_pin") || "";
+
+/* ---------- API helpers ---------- */
+async function fetchWithTimeout(url, options, timeoutMs=20000){
+  const controller = new AbortController();
+  const timer = setTimeout(()=> controller.abort(), timeoutMs);
+  try{
+    const res = await fetch(url, { ...options, signal: controller.signal });
+    clearTimeout(timer);
+    return res;
+  }catch(e){
+    clearTimeout(timer);
+    if(e.name === 'AbortError'){
+      throw new Error('The request took too long and timed out (over ' + (timeoutMs/1000) + 's). The connection may be slow, or something is blocking it.');
+    }
+    throw e;
+  }
+}
+async function apiGet(params){
+  try{
+    const url = API_URL + '?' + new URLSearchParams(params).toString();
+    const res = await fetchWithTimeout(url);
+    const text = await res.text();
+    try{
+      return JSON.parse(text);
+    }catch(parseErr){
+      console.error('Non-JSON response:', text.slice(0,300));
+      return { ok:false, error: 'Backend returned an unexpected response (status ' + res.status + '). This usually means the Apps Script deployment needs re-authorizing, or the deployed URL is pointing at an old version.' };
+    }
+  }catch(e){ console.error(e); return { ok:false, error: e.message }; }
+}
+async function apiPost(payload){
+  try{
+    const res = await fetchWithTimeout(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // avoids CORS preflight issues with Apps Script
+      body: JSON.stringify(payload)
+    });
+    const text = await res.text();
+    try{
+      return JSON.parse(text);
+    }catch(parseErr){
+      console.error('Non-JSON response:', text.slice(0,300));
+      return { ok:false, error: 'Backend returned an unexpected response (status ' + res.status + '). This usually means the Apps Script deployment needs re-authorizing, or the deployed URL is pointing at an old version.' };
+    }
+  }catch(e){ console.error(e); return { ok:false, error: e.message }; }
+}
+// Retries a write a few times before giving up — network hiccups or a cold
+// Apps Script start shouldn't mean a client's signature silently vanishes.
+async function apiCallReliable(fn, attempts=3){
+  let last = { ok:false, error:'Unknown error' };
+  for(let i=0; i<attempts; i++){
+    last = await fn();
+    if(last && last.ok) return last;
+    if(i < attempts-1) await new Promise(res => setTimeout(res, 700 * (i+1)));
+  }
+  return last;
+}
+
+/* ---------- app state ---------- */
+function sessionStorage_safe_get(k){ try{ return sessionStorage.getItem(k);}catch(e){ return null; } }
+function sessionStorage_safe_set(k,v){ try{ sessionStorage.setItem(k,v);}catch(e){} }
+let staffUnlocked = sessionStorage_safe_get("lp_staff_ok") === "1";
+
+const params = new URLSearchParams(location.search);
+const jobParam = params.get('job');
+
+const tabsEl = document.getElementById('tabs');
+const app = document.getElementById('app');
+let currentTab = 'client';
+
+function fmtDate(d){
+  if(!d) return '—';
+  const dt = new Date(d + 'T00:00:00');
+  if(isNaN(dt)) return d;
+  return dt.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+}
+function fmtDateTime(ts){
+  if(!ts) return '—';
+  const dt = new Date(ts);
+  if(isNaN(dt)) return ts;
+  return dt.toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
+}
+function escapeHtml(s){ return (s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ---------- image compression ---------- */
+function compressImage(file, maxW=1500, quality=0.85){
+  return new Promise((resolve, reject)=>{
+    const reader = new FileReader();
+    reader.onload = e=>{
+      const img = new Image();
+      img.onload = ()=>{
+        let w = img.width, h = img.height;
+        if(w > maxW){ h = Math.round(h * (maxW/w)); w = maxW; }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0,0,w,h);
+        ctx.drawImage(img,0,0,w,h);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+/* ---------- routing ---------- */
+function renderNav(){
+  const buttons = [{ tab:'client', label:'Client Portal' }];
+  if(staffUnlocked){
+    buttons.push({ tab:'new', label:'New Job' });
+    buttons.push({ tab:'dash', label:'Dashboard' });
+  } else {
+    buttons.push({ tab:'staffgate', label:'Staff Login' });
+  }
+  tabsEl.innerHTML = buttons.map(b =>
+    `<button data-tab="${b.tab}" class="${b.tab===currentTab ? 'active':''}">${b.label}</button>`
+  ).join('');
+  [...tabsEl.children].forEach(btn=>{
+    btn.onclick = ()=>{ currentTab = btn.dataset.tab; render(); };
+  });
+}
+
+function render(){
+  if(API_URL.indexOf('PASTE_YOUR') === 0){
+    tabsEl.style.display = 'none';
+    app.innerHTML = `<div class="card">
+      <h1>Almost there</h1>
+      <p class="sub">This page isn't connected to your backend yet. Open the code, find the line that says
+      <code>const API_URL = "PASTE_YOUR_APPS_SCRIPT_URL_HERE";</code> near the top of the script, and replace it with your deployed Google Apps Script Web app URL.</p>
+    </div>`;
+    return;
+  }
+  if(jobParam){
+    tabsEl.style.display = 'none';
+    renderClientView(jobParam);
+    return;
+  }
+  tabsEl.style.display = 'flex';
+  renderNav();
+  if(currentTab==='new' && staffUnlocked) renderNewJob();
+  else if(currentTab==='dash' && staffUnlocked) renderDashboard();
+  else if(currentTab==='staffgate' && !staffUnlocked) renderPinGate();
+  else { currentTab = 'client'; renderNav(); renderClientLanding(); }
+}
+
+function renderPinGate(){
+  app.innerHTML = `
+    <div class="pin-gate">
+      <div class="card">
+        <h2>Staff Access</h2>
+        <p class="sub">Enter the internal code to create or manage client approvals.</p>
+        <input type="text" id="pinInput" placeholder="Access code" style="text-align:center;letter-spacing:3px;">
+        <button class="btn" id="pinBtn" style="width:100%;">Enter</button>
+        <p class="small" id="pinErr" style="color:#b3441f;margin-top:10px;"></p>
+      </div>
+    </div>`;
+  document.getElementById('pinBtn').onclick = async ()=>{
+    const v = document.getElementById('pinInput').value.trim();
+    if(!v) return;
+    const btn = document.getElementById('pinBtn');
+    btn.disabled = true; btn.textContent = 'Checking…';
+    const check = await apiGet({ action:'listJobs', pin: v });
+    btn.disabled = false; btn.textContent = 'Enter';
+    if(check.ok){
+      staffPin = v;
+      staffUnlocked = true;
+      sessionStorage_safe_set('lp_staff_ok','1');
+      sessionStorage_safe_set('lp_staff_pin', v);
+      currentTab = 'new';
+      render();
+    } else {
+      document.getElementById('pinErr').textContent = check.error === 'Invalid staff code' ? 'Incorrect code.' : (check.error || 'Incorrect code.');
+    }
+  };
+  document.getElementById('pinInput').addEventListener('keydown', e=>{ if(e.key==='Enter') document.getElementById('pinBtn').click(); });
+}
+
+/* ---------- CLIENT LANDING (public, code entry) ---------- */
+function renderClientLanding(){
+  app.innerHTML = `
+    <div class="card">
+      <h1>Client Approval Portal</h1>
+      <p class="sub">Enter the approval code your Launch Promo rep sent you to review your artwork and sign off.</p>
+      <label>Approval code</label>
+      <input type="text" id="codeInput" placeholder="e.g., 7K9QXM" style="text-transform:uppercase;letter-spacing:3px;font-weight:700;">
+      <button class="btn" id="codeBtn">View my approval</button>
+      <p class="small" id="codeErr" style="color:#b3441f;margin-top:10px;"></p>
+    </div>`;
+  const input = document.getElementById('codeInput');
+  const err = document.getElementById('codeErr');
+  const go = ()=>{
+    const code = input.value.trim().toUpperCase();
+    if(!code) return;
+    tabsEl.style.display = 'none';
+    renderClientView(code);
+  };
+  document.getElementById('codeBtn').onclick = go;
+  input.addEventListener('keydown', e=>{ if(e.key==='Enter') go(); });
+  input.addEventListener('input', ()=>{ input.value = input.value.toUpperCase(); });
+}
+
+/* ---------- NEW JOB (staff) ---------- */
+function renderNewJob(){
+  app.innerHTML = `
+    <div class="card">
+      <h1>Create Client Approval</h1>
+      <p class="sub">Fill in the job details and upload the mockup. You'll get a code to send the client for sign-off.</p>
+
+      <label>Client name <span class="req">*</span></label>
+      <input type="text" id="f_client" placeholder="e.g., Bayou Rentals LLC">
+
+      <label>Client email <span class="small" style="font-weight:400;">(optional — for your records)</span></label>
+      <input type="email" id="f_email" placeholder="client@example.com">
+
+      <label>Product <span class="req">*</span></label>
+      <input type="text" id="f_product" placeholder="e.g., Embroidered Polo — Navy, Left Chest Logo">
+
+      <label>Quantity <span class="req">*</span></label>
+      <input type="number" id="f_qty" min="1" placeholder="e.g., 24">
+
+      <label>Date needed by <span class="req">*</span></label>
+      <input type="date" id="f_date">
+
+      <label>Notes <span class="small" style="font-weight:400;">(optional — sizes, colors, special instructions)</span></label>
+      <textarea id="f_notes" placeholder="e.g., 2 Small, 5 Medium, 3 Large, 1 XL"></textarea>
+
+      <label>Mockup file or image <span class="req">*</span></label>
+      <div class="drop" id="dropZone">
+        <div>Drag &amp; drop the mockup here, or click to choose a file</div>
+        <input type="file" id="f_file" accept="image/*" style="display:none;">
+      </div>
+      <img id="imgPreview" class="preview-img" style="display:none;">
+
+      <div class="btn-row">
+        <button class="btn" id="createBtn" disabled>Create approval code</button>
+      </div>
+      <ul id="reqList" style="font-size:12.5px;color:var(--ink-soft);margin:10px 0 0;padding-left:18px;line-height:1.9;"></ul>
+      <div id="resultBox"></div>
+    </div>`;
+
+  let compressedImage = null;
+  const drop = document.getElementById('dropZone');
+  const fileInput = document.getElementById('f_file');
+  const preview = document.getElementById('imgPreview');
+  const createBtn = document.getElementById('createBtn');
+
+  drop.onclick = ()=> fileInput.click();
+  ['dragenter','dragover'].forEach(evt=> drop.addEventListener(evt, e=>{ e.preventDefault(); drop.classList.add('drag'); }));
+  ['dragleave','drop'].forEach(evt=> drop.addEventListener(evt, e=>{ e.preventDefault(); drop.classList.remove('drag'); }));
+  drop.addEventListener('drop', e=>{
+    if(e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+  });
+  fileInput.addEventListener('change', e=>{ if(e.target.files[0]) handleFile(e.target.files[0]); });
+
+  async function handleFile(file){
+    drop.querySelector('div').textContent = 'Processing image…';
+    const isHeic = /heic|heif/i.test(file.type) || /\.heic$|\.heif$/i.test(file.name);
+    if(isHeic){
+      compressedImage = null;
+      drop.querySelector('div').textContent = "That's a HEIC photo (common on iPhone) — browsers can't read it directly. In your Photos app, share it as a JPEG, or take a screenshot of it, then upload that instead.";
+      checkReady();
+      return;
+    }
+    try{
+      compressedImage = await compressImage(file);
+      preview.src = compressedImage;
+      preview.style.display = 'block';
+      drop.querySelector('div').textContent = `Loaded: ${file.name} — click to replace`;
+    }catch(err){
+      compressedImage = null;
+      drop.querySelector('div').textContent = "Couldn't read that file — try a JPG, PNG, or a screenshot of the mockup instead.";
+    }
+    checkReady();
+  }
+
+  ['f_client','f_product','f_qty','f_date'].forEach(id=>{
+    document.getElementById(id).addEventListener('input', checkReady);
+    document.getElementById(id).addEventListener('change', checkReady);
+  });
+  function checkReady(){
+    const need = [
+      { ok: !!document.getElementById('f_client').value.trim(), label: 'Client name' },
+      { ok: !!document.getElementById('f_product').value.trim(), label: 'Product' },
+      { ok: !!document.getElementById('f_qty').value, label: 'Quantity' },
+      { ok: !!document.getElementById('f_date').value, label: 'Date needed by' },
+      { ok: !!compressedImage, label: 'Mockup image (JPG or PNG — not HEIC)' }
+    ];
+    const missing = need.filter(n => !n.ok);
+    const reqList = document.getElementById('reqList');
+    reqList.innerHTML = missing.length
+      ? '<li style="color:#b3441f;">Still needed: ' + missing.map(m=>m.label).join(', ') + '</li>'
+      : '<li style="color:var(--ok);">All set — ready to create.</li>';
+    createBtn.disabled = missing.length > 0;
+  }
+  checkReady();
+
+  createBtn.onclick = async ()=>{
+    createBtn.disabled = true;
+    createBtn.textContent = 'Creating…';
+    const payload = {
+      action: 'createJob',
+      pin: staffPin,
+      client: document.getElementById('f_client').value.trim(),
+      email: document.getElementById('f_email').value.trim(),
+      product: document.getElementById('f_product').value.trim(),
+      qty: document.getElementById('f_qty').value,
+      dateNeeded: document.getElementById('f_date').value,
+      notes: document.getElementById('f_notes').value.trim(),
+      mockup: compressedImage
+    };
+    const result = await apiCallReliable(()=> apiPost(payload));
+    if(!result.ok){
+      document.getElementById('resultBox').innerHTML = `
+        <div class="disclaimer" style="margin-top:20px;border-left-color:#b3441f;background:#fbeee0;color:#b3441f;">
+          This didn't save. ${result.error ? 'Details: <code>' + escapeHtml(String(result.error)) + '</code>' : "That's usually a temporary connection hiccup, not something wrong with your entries."} Please try again.
+        </div>
+        <button class="btn" id="retryCreateBtn">Try again</button>`;
+      document.getElementById('retryCreateBtn').onclick = ()=> createBtn.onclick();
+      return;
+    }
+    const id = result.id;
+    document.getElementById('resultBox').innerHTML = `
+      <div class="disclaimer" style="margin-top:20px;border-left-color:var(--ok);background:var(--ok-bg);color:var(--ok);">
+        Approval created. Give this code to your client.
+      </div>
+      <div style="text-align:center;padding:22px;background:var(--paper);border-radius:10px;border:1px solid var(--line);">
+        <div class="small">Approval Code</div>
+        <div id="codeDisplay" style="font-size:34px;font-weight:800;letter-spacing:6px;color:var(--navy);margin-top:6px;">${id}</div>
+      </div>
+      <p class="small" style="margin-top:14px;">Text or email your client this code along with a link to this page's <strong>Client Portal</strong> tab. They'll enter the code there to view the mockup and sign off.</p>
+      <div class="btn-row">
+        <button class="btn secondary" id="copyBtn" style="margin-top:0;">Copy code</button>
+        <button class="btn secondary" style="margin-top:0;" id="anotherBtn">Create another</button>
+      </div>
+    `;
+    document.getElementById('copyBtn').onclick = ()=>{
+      navigator.clipboard.writeText(id).then(()=>{
+        document.getElementById('copyBtn').textContent = 'Copied!';
+        setTimeout(()=> document.getElementById('copyBtn').textContent = 'Copy code', 1500);
+      });
+    };
+    document.getElementById('anotherBtn').onclick = renderNewJob;
+    createBtn.style.display = 'none';
+  };
+}
+
+/* ---------- DASHBOARD (staff) ---------- */
+async function renderDashboard(){
+  app.innerHTML = `<div class="card"><h1>Approvals</h1><p class="sub">Loading…</p></div>`;
+  const result = await apiGet({ action:'listJobs', pin: staffPin });
+  if(!result.ok){
+    app.innerHTML = `<div class="card"><h1>Approvals</h1><div class="empty">Couldn't load approvals. ${result.error ? escapeHtml(String(result.error)) : 'Check your internet connection and try switching tabs again.'}</div></div>`;
+    return;
+  }
+  const records = result.jobs.slice().sort((a,b)=> new Date(b.createdAt) - new Date(a.createdAt));
+
+  if(records.length === 0){
+    app.innerHTML = `<div class="card"><h1>Approvals</h1><div class="empty">No approval requests yet. Create one from the <strong>New Job</strong> tab.</div></div>`;
+    return;
+  }
+
+  const rows = records.map(r=>{
+    const badge = r.status==='approved' ? '<span class="badge approved">Approved</span>'
+                : r.status==='revisions' ? '<span class="badge revisions">Needs revisions</span>'
+                : '<span class="badge pending">Awaiting signature</span>';
+    return `<tr data-id="${r.id}" style="cursor:pointer;">
+      <td><strong>${escapeHtml(r.client)}</strong><div class="small">${escapeHtml(r.product)}</div></td>
+      <td>${r.qty}</td>
+      <td>${fmtDate(r.dateNeeded)}</td>
+      <td>${badge}</td>
+      <td class="small">${fmtDateTime(r.createdAt)}</td>
+    </tr>`;
+  }).join('');
+
+  app.innerHTML = `
+    <div class="card">
+      <h1>Approvals</h1>
+      <p class="sub">${records.length} total. Click a row for the full record.</p>
+      <table>
+        <thead><tr><th>Client / Product</th><th>Qty</th><th>Needed by</th><th>Status</th><th>Created</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+
+  app.querySelectorAll('tr[data-id]').forEach(tr=>{
+    tr.onclick = ()=> showDetail(tr.dataset.id);
+  });
+}
+
+async function showDetail(code){
+  const loadingBg = document.createElement('div');
+  loadingBg.className = 'modal-bg no-print';
+  loadingBg.innerHTML = `<div class="modal"><p class="sub">Loading record…</p></div>`;
+  document.body.appendChild(loadingBg);
+  const result = await apiGet({ action:'getJob', code });
+  loadingBg.remove();
+  if(!result.ok){
+    const errBg = document.createElement('div');
+    errBg.className = 'modal-bg no-print';
+    errBg.innerHTML = `<div class="modal"><button class="x">&times;</button><p class="sub">${escapeHtml(String(result.error || "Couldn't load this record."))}</p></div>`;
+    document.body.appendChild(errBg);
+    errBg.querySelector('.x').onclick = ()=> errBg.remove();
+    errBg.addEventListener('click', e=>{ if(e.target===errBg) errBg.remove(); });
+    return;
+  }
+  const r = result.job;
+  const badge = r.status==='approved' ? '<span class="badge approved">Approved</span>'
+              : r.status==='revisions' ? '<span class="badge revisions">Needs revisions</span>'
+              : '<span class="badge pending">Awaiting signature</span>';
+  const bg = document.createElement('div');
+  bg.className = 'modal-bg no-print';
+  bg.innerHTML = `
+    <div class="modal">
+      <button class="x">&times;</button>
+      <h2>${escapeHtml(r.product)}</h2>
+      <div class="row"><span>Client</span><span>${escapeHtml(r.client)}</span></div>
+      <div class="row"><span>Quantity</span><span>${escapeHtml(String(r.qty))}</span></div>
+      <div class="row"><span>Date needed by</span><span>${fmtDate(r.dateNeeded)}</span></div>
+      <div class="row"><span>Status</span><span>${badge}</span></div>
+      <div class="row"><span>Created</span><span>${fmtDateTime(r.createdAt)}</span></div>
+      ${r.signedAt ? `<div class="row"><span>Signed</span><span>${fmtDateTime(r.signedAt)}</span></div>` : ''}
+      ${r.signedEmail ? `<div class="row"><span>Client email on file</span><span>${escapeHtml(r.signedEmail)}</span></div>` : ''}
+      ${r.revisionNotes ? `<div class="row"><span>Revision notes</span><span>${escapeHtml(r.revisionNotes)}</span></div>` : ''}
+      ${r.notes ? `<div class="row"><span>Notes</span><span>${escapeHtml(r.notes)}</span></div>` : ''}
+      <p class="small" style="margin-top:14px;">Mockup</p>
+      <img src="${r.mockupData || r.mockupUrl}" class="preview-img">
+      ${(r.signatureData || r.signatureUrl) ? `<p class="small" style="margin-top:14px;">Client signature</p><img src="${r.signatureData || r.signatureUrl}" class="preview-img" style="max-height:120px;background:#fff;border:1px solid var(--line);">` : ''}
+      <div style="margin-top:18px;padding:14px;background:var(--paper);border-radius:8px;text-align:center;">
+        <div class="small">Approval Code</div>
+        <div style="font-size:22px;font-weight:800;letter-spacing:4px;color:var(--navy);">${r.id}</div>
+      </div>
+      <div class="btn-row" style="margin-top:10px;">
+        <button class="btn secondary" id="modalCopy" style="margin-top:0;">Copy code</button>
+        ${r.signatureUrl ? '<button class="btn secondary" id="modalPrint" style="margin-top:0;">Print / save PDF record</button>' : ''}
+      </div>
+    </div>`;
+  document.body.appendChild(bg);
+  bg.querySelector('.x').onclick = ()=> bg.remove();
+  bg.addEventListener('click', e=>{ if(e.target===bg) bg.remove(); });
+  bg.querySelector('#modalCopy').onclick = ()=> navigator.clipboard.writeText(r.id);
+  const printBtn = bg.querySelector('#modalPrint');
+  if(printBtn) printBtn.onclick = ()=> window.print();
+}
+
+/* ---------- CLIENT VIEW ---------- */
+async function renderClientView(id){
+  app.innerHTML = `<div class="card"><p class="sub">Loading your approval…</p></div>`;
+  const result = await apiGet({ action:'getJob', code:id });
+  if(!result.ok){
+    const notFound = result.error === 'Not found';
+    app.innerHTML = `
+      <div class="card">
+        <h1>${notFound ? "We couldn't find this approval" : "Couldn't load your approval"}</h1>
+        <p class="sub">${notFound ? 'Double check the code, or contact Launch Promo for a new one.' : (escapeHtml(String(result.error || 'Something went wrong reaching the server.')))}</p>
+        ${notFound ? '' : '<button class="btn" id="retryLoadBtn">Try again</button>'}
+      </div>`;
+    if(!notFound){
+      document.getElementById('retryLoadBtn').onclick = ()=> renderClientView(id);
+    }
+    return;
+  }
+  const r = result.job;
+
+  if(r.status !== 'pending'){
+    app.innerHTML = `
+      <div class="card thankyou">
+        <h1>${r.status==='approved' ? 'Already approved — thank you!' : 'Revisions requested'}</h1>
+        <p class="sub">This proof was ${r.status==='approved' ? 'approved' : 'marked as needing revisions'} on ${fmtDateTime(r.signedAt)}.</p>
+        <img src="${r.mockupData || r.mockupUrl}" class="preview-img">
+      </div>`;
+    return;
+  }
+
+  app.innerHTML = `
+    <div class="card">
+      <h1>Client Approval Form</h1>
+      <div class="disclaimer">
+        <strong>Design Proof Disclaimer.</strong> Production will not begin until written approval of this artwork is received. By approving this design, the customer accepts full responsibility for all content, including spelling, layout, and any other elements within the artwork. Please note that the artwork may not be to scale; final sizing and placement will follow our standard production guidelines. Colors shown in the proof are approximate and may vary in the final printed product.
+      </div>
+
+      <label>Product</label>
+      <input type="text" value="${escapeHtml(r.product)}" disabled>
+      <label>Quantity</label>
+      <input type="text" value="${escapeHtml(String(r.qty))}" disabled>
+      <label>Date needed by</label>
+      <input type="text" value="${fmtDate(r.dateNeeded)}" disabled>
+      ${r.notes ? `<label>Notes</label><textarea disabled style="color:var(--ink);">${escapeHtml(r.notes)}</textarea>` : ''}
+
+      <label>Mockup</label>
+      <img src="${r.mockupData || r.mockupUrl}" class="preview-img">
+
+      <label>Approval status <span class="req">*</span></label>
+      <div class="radio-row">
+        <label class="radio-opt" id="optApprove"><input type="radio" name="status" value="approved"> Approved</label>
+        <label class="radio-opt" id="optRevise"><input type="radio" name="status" value="revisions"> Needs revisions</label>
+      </div>
+      <div id="notesWrap" style="display:none;">
+        <label>What needs to change?</label>
+        <textarea id="revNotes" placeholder="Tell us what to adjust before you approve the next proof."></textarea>
+      </div>
+
+      <label>Client signature <span class="req">*</span></label>
+      <canvas class="sigpad" id="sigPad"></canvas>
+      <div class="sig-row">
+        <span class="small">Sign with your mouse or finger</span>
+        <button class="clear" id="clearSig">Clear</button>
+      </div>
+
+      <label>Email <span class="req">*</span></label>
+      <input type="email" id="clientEmail" placeholder="you@example.com" value="${escapeHtml(r.email||'')}">
+
+      <div class="btn-row">
+        <button class="btn" id="submitBtn" disabled>Submit</button>
+      </div>
+    </div>`;
+
+  const canvas = document.getElementById('sigPad');
+  const ctx = canvas.getContext('2d');
+  function sizeCanvas(){
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width * 2;
+    canvas.height = rect.height * 2;
+    ctx.scale(2,2);
+    ctx.strokeStyle = '#132140';
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+  }
+  sizeCanvas();
+  let drawing = false, hasSig = false;
+  function pos(e){
+    const rect = canvas.getBoundingClientRect();
+    const cx = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+    const cy = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
+    return {x:cx,y:cy};
+  }
+  function start(e){ drawing = true; hasSig = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); e.preventDefault(); checkReady(); }
+  function move(e){ if(!drawing) return; const p = pos(e); ctx.lineTo(p.x,p.y); ctx.stroke(); e.preventDefault(); }
+  function end(){ drawing = false; }
+  canvas.addEventListener('mousedown', start);
+  canvas.addEventListener('mousemove', move);
+  window.addEventListener('mouseup', end);
+  canvas.addEventListener('touchstart', start, {passive:false});
+  canvas.addEventListener('touchmove', move, {passive:false});
+  canvas.addEventListener('touchend', end);
+
+  document.getElementById('clearSig').onclick = ()=>{
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    hasSig = false;
+    checkReady();
+  };
+
+  let statusVal = null;
+  document.getElementById('optApprove').addEventListener('click', ()=>{
+    statusVal = 'approved';
+    document.getElementById('optApprove').classList.add('sel-approve');
+    document.getElementById('optRevise').classList.remove('sel-revise');
+    document.getElementById('notesWrap').style.display = 'none';
+    checkReady();
+  });
+  document.getElementById('optRevise').addEventListener('click', ()=>{
+    statusVal = 'revisions';
+    document.getElementById('optRevise').classList.add('sel-revise');
+    document.getElementById('optApprove').classList.remove('sel-approve');
+    document.getElementById('notesWrap').style.display = 'block';
+    checkReady();
+  });
+  document.getElementById('clientEmail').addEventListener('input', checkReady);
+
+  function checkReady(){
+    const emailOk = /\S+@\S+\.\S+/.test(document.getElementById('clientEmail').value);
+    document.getElementById('submitBtn').disabled = !(statusVal && hasSig && emailOk);
+  }
+
+  document.getElementById('submitBtn').onclick = async ()=>{
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true; btn.textContent = 'Submitting…';
+    const payload = {
+      action: 'submitApproval',
+      code: id,
+      status: statusVal,
+      signature: canvas.toDataURL('image/png'),
+      email: document.getElementById('clientEmail').value.trim(),
+      revisionNotes: statusVal==='revisions' ? document.getElementById('revNotes').value.trim() : ''
+    };
+    const result = await apiCallReliable(()=> apiPost(payload));
+    if(!result.ok){
+      btn.disabled = false;
+      btn.textContent = 'Submit';
+      let errBox = document.getElementById('submitErr');
+      if(!errBox){
+        errBox = document.createElement('p');
+        errBox.id = 'submitErr';
+        errBox.style.cssText = 'color:#b3441f;font-size:13px;margin-top:10px;';
+        btn.insertAdjacentElement('afterend', errBox);
+      }
+      errBox.textContent = "This didn't go through" + (result.error ? (' — details: ' + result.error) : " — that's a temporary connection issue, not something you did wrong") + ". Your signature is still here; just press Submit again.";
+      return;
+    }
+    app.innerHTML = `
+      <div class="card thankyou">
+        <h1>Thank you for your business!</h1>
+        <p class="sub">${statusVal==='approved' ? 'We have received your approval and will begin production as scheduled.' : 'We have received your revision notes and will follow up with an updated proof.'}</p>
+      </div>`;
+  };
+}
+
+render();
+</script>
+</body>
+</html>
